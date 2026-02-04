@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAROGO - Le Maroc en un Clic</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Roboto','Helvetica Neue',Arial,sans-serif;
+      color:#1a202c;line-height:1.6;background:#f7fafc
+    }
+
+    /* HERO */
+    .hero{
+      background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.7)),
+      url('https://images.pexels.com/photos/3581916/pexels-photo-3581916.jpeg?cs=srgb&dl=pexels-mographe-3581916.jpg&fm=jpg') no-repeat center/cover;
+      color:#fff;padding:4rem 2rem;text-align:center;position:relative;
+      min-height:70vh;display:flex;align-items:center;justify-content:center
+    }
+    .hero-content{max-width:900px;margin:0 auto;position:relative;z-index:2}
+    .logo-container{margin-bottom:2rem}
+    .logo{height:80px;width:auto;margin:0 auto;display:block}
+    .hero h1{font-size:2.8rem;font-weight:800;margin-bottom:1.5rem;line-height:1.2;text-shadow:2px 2px 4px rgba(0,0,0,.5)}
+    .hero p{
+      font-size:1.25rem;margin-bottom:1rem;opacity:.95;max-width:700px;
+      margin-left:auto;margin-right:auto;text-shadow:1px 1px 3px rgba(0,0,0,.5)
+    }
+
+    /* SERVICES SLIDER */
+    .services-slider-section{background:#fff;padding:3rem 0;position:relative}
+    .services-slider-container{max-width:1200px;margin:0 auto;padding:0 1rem;position:relative}
+    .slider-title{text-align:center;font-size:2rem;font-weight:700;margin-bottom:2rem;color:#1a202c}
+
+    .slider-wrapper{position:relative;display:flex;align-items:center;padding:0 60px}
+    .services-slider{
+      display:flex;overflow-x:auto;gap:1.5rem;padding:1rem;scroll-behavior:smooth;
+      scrollbar-width:none;flex:1;scroll-snap-type:x mandatory
+    }
+    .services-slider::-webkit-scrollbar{display:none}
+    .service-slide{scroll-snap-align:start}
+
+    .service-slide{
+      flex:0 0 280px;background:#fff;border-radius:16px;overflow:hidden;
+      box-shadow:0 6px 20px rgba(0,0,0,.1);
+      transition:transform .3s ease,box-shadow .3s ease;
+      display:flex;flex-direction:column
+    }
+    .service-slide:hover{transform:translateY(-5px);box-shadow:0 10px 25px rgba(0,0,0,.15)}
+    .service-slide-image{height:160px;width:100%;object-fit:cover}
+    .service-slide-content{padding:1.25rem;flex-grow:1;display:flex;flex-direction:column}
+    .service-slide h3{font-size:1.3rem;font-weight:700;margin-bottom:.5rem;color:#1a202c}
+    .service-slide p{color:#718096;font-size:.9rem;margin-bottom:1.25rem;flex-grow:1;line-height:1.5}
+    .service-slide-btn{
+      display:inline-block;padding:.75rem 1.25rem;background:#c53030;color:#fff;border:none;border-radius:8px;
+      font-weight:600;text-decoration:none;text-align:center;cursor:pointer;transition:background .3s ease;font-size:.9rem
+    }
+    .service-slide-btn:hover{background:#9b2c2c}
+
+    .slider-btn{
+      position:absolute;width:40px;height:40px;border-radius:50%;background:#c53030;color:#fff;border:none;
+      display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;
+      transition:background .3s ease;z-index:10;box-shadow:0 4px 12px rgba(0,0,0,.2)
+    }
+    .slider-btn:hover{background:#9b2c2c;transform:scale(1.05)}
+    #prevBtn{left:10px}
+    #nextBtn{right:10px}
+
+    /* Dots */
+    .slider-dots{display:flex;justify-content:center;gap:8px;margin-top:10px;user-select:none}
+    .dot{width:8px;height:8px;border-radius:999px;background:#cbd5e0;cursor:pointer;transition:transform .2s,background .2s}
+    .dot.active{background:#c53030;transform:scale(1.25)}
+
+    /* MAP */
+    .map-section{padding:4rem 2rem;background:#f7fafc}
+    .map-container-wrapper{max-width:1400px;margin:0 auto}
+    .section-title{text-align:center;font-size:2.5rem;font-weight:800;margin-bottom:1rem;color:#1a202c}
+    .section-subtitle{text-align:center;font-size:1.125rem;color:#718096;margin-bottom:3rem}
+
+    .map-search-container{display:flex;gap:1rem;margin:2rem auto;max-width:800px}
+    .map-search-input{
+      flex:1;padding:1rem 1.5rem;border:2px solid #e2e8f0;border-radius:12px;font-size:1rem;transition:border-color .3s
+    }
+    .map-search-input:focus{outline:none;border-color:#c53030}
+    .map-search-btn{
+      padding:1rem 2rem;background:#c53030;color:#fff;border:none;border-radius:12px;font-weight:600;
+      cursor:pointer;transition:background .3s
+    }
+    .map-search-btn:hover{background:#9b2c2c}
+
+    .map-controls{
+      display:flex;gap:1rem;margin:2rem 0;flex-wrap:wrap;justify-content:center;align-items:center;
+      background:#fff;padding:1.5rem;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)
+    }
+    .control-group{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+
+    .city-filter{
+      padding:.85rem 1.2rem;border:2px solid #e2e8f0;border-radius:999px;background:#fff;
+      font-weight:700;color:#2d3748;min-width:260px;cursor:pointer;transition:border-color .2s,transform .2s
+    }
+    .city-filter:focus{outline:none;border-color:#c53030}
+    .city-filter:hover{transform:translateY(-2px);border-color:#c53030}
+
+    .map-filter{
+      padding:.75rem 1.5rem;border:2px solid #e2e8f0;background:#fff;border-radius:25px;cursor:pointer;
+      font-weight:600;font-size:.9rem;transition:all .3s;color:#4a5568;display:flex;align-items:center;gap:.5rem
+    }
+    .map-filter:hover{border-color:#c53030;color:#c53030;transform:translateY(-2px)}
+    .map-filter.active{background:#c53030;color:#fff;border-color:#c53030}
+
+    .map-container{
+      position:relative;height:600px;width:100%;border-radius:16px;
+      box-shadow:0 4px 20px rgba(0,0,0,.08);margin-top:2rem;overflow:hidden
+    }
+    #map{height:100%;width:100%}
+
+    /* Leaflet popup */
+    .leaflet-popup-content-wrapper{border-radius:12px;padding:0}
+    .custom-popup{padding:15px;min-width:250px}
+    .custom-popup h4{font-size:1.1rem;font-weight:700;color:#1a202c;margin-bottom:.5rem}
+    .custom-popup .location-type{
+      display:inline-block;padding:.25rem .75rem;background:#fed7d7;color:#c53030;border-radius:20px;
+      font-size:.8rem;font-weight:600;margin-bottom:.5rem
+    }
+    .custom-popup p{font-size:.9rem;color:#4a5568;margin-bottom:.5rem}
+    .custom-popup .rating{color:#d69e2e;font-weight:600;margin-bottom:.75rem;display:flex;align-items:center;gap:.25rem}
+    .custom-popup .price{color:#38a169;font-weight:600;margin-bottom:.75rem}
+    .custom-popup button{
+      width:100%;padding:.5rem;background:#c53030;color:#fff;border:none;border-radius:6px;font-weight:600;
+      cursor:pointer;font-size:.9rem;transition:background .3s
+    }
+    .custom-popup button:hover{background:#9b2c2c}
+
+    /* SERVICES GRID */
+    .services{padding:4rem 2rem;max-width:1200px;margin:0 auto}
+    .services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem}
+    .service-card{
+      background:#fff;border-radius:16px;padding:2rem;box-shadow:0 4px 12px rgba(0,0,0,.08);
+      transition:transform .3s,box-shadow .3s;text-align:center;cursor:pointer
+    }
+    .service-card:hover{transform:translateY(-5px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+    .service-icon{font-size:3rem;margin-bottom:1rem}
+    .service-card h3{font-size:1.5rem;font-weight:700;margin-bottom:.75rem;color:#1a202c}
+    .service-card p{color:#718096;font-size:.95rem}
+
+    /* FEATURES */
+    .features{background:#fff;padding:4rem 2rem}
+    .features-container{max-width:1200px;margin:0 auto}
+    .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2rem;margin-top:3rem}
+    .feature-item{display:flex;gap:1rem;align-items:start}
+    .feature-icon{
+      background:#fed7d7;color:#c53030;width:48px;height:48px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0
+    }
+    .feature-content h4{font-size:1.125rem;font-weight:700;margin-bottom:.5rem;color:#1a202c}
+    .feature-content p{color:#718096;font-size:.9rem}
+
+    /* STATS */
+    .stats{background:linear-gradient(135deg,#c53030 0%,#742a2a 100%);color:#fff;padding:4rem 2rem}
+    .stats-container{max-width:1200px;margin:0 auto}
+    .stats-grid{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:3rem;text-align:center;margin-top:2rem
+    }
+    .stat-item h3{font-size:3rem;font-weight:800;margin-bottom:.5rem}
+    .stat-item p{font-size:1.125rem;opacity:.9}
+
+    /* CTA */
+    .cta{
+      background:#1a202c;color:#fff;padding:4rem 2rem;text-align:center;border-radius:20px;
+      margin:4rem auto;max-width:1100px
+    }
+    .cta h2{font-size:2.2rem;margin-bottom:1rem;color:#fff}
+    .cta p{margin-bottom:2rem;opacity:.9;color:#fff}
+    .app-buttons{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap}
+    .app-btn{
+      display:flex;align-items:center;background:#000;color:#fff;padding:.75rem 1.5rem;border-radius:10px;
+      text-decoration:none;transition:transform .2s,background .3s;border:1px solid #4a5568;
+      min-width:200px;text-align:left
+    }
+    .app-btn:hover{transform:translateY(-3px);background:#2d3748}
+    .app-icon{width:35px;height:35px;margin-right:12px}
+    .app-btn-text{display:flex;flex-direction:column}
+    .app-btn-text .small-text{font-size:.7rem;text-transform:uppercase;line-height:1}
+    .app-btn-text .big-text{font-size:1.2rem;font-weight:600;line-height:1.2}
+
+    /* FOOTER */
+    .footer{background:#1a202c;color:#fff;padding:3rem 2rem 1.5rem}
+    .footer-container{
+      max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:2rem;margin-bottom:2rem
+    }
+    .footer-section h4{font-size:1.125rem;font-weight:700;margin-bottom:1rem}
+    .footer-section ul{list-style:none}
+    .footer-section ul li{margin-bottom:.5rem}
+    .footer-section a{color:#a0aec0;text-decoration:none;transition:color .3s}
+    .footer-section a:hover{color:#fff}
+    .footer-bottom{text-align:center;padding-top:2rem;border-top:1px solid #2d3748;color:#a0aec0}
+
+    /* MODAL */
+    .modal-overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,.6);
+      display:none;align-items:center;justify-content:center;z-index:9999;padding:16px
+    }
+    .modal-overlay.show{display:flex}
+    .modal{
+      width:100%;max-width:540px;background:#fff;border-radius:16px;
+      box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden
+    }
+    .modal-header{
+      background:#1a202c;color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px
+    }
+    .modal-header h3{font-size:1.1rem;font-weight:800;margin:0}
+    .modal-close{background:transparent;border:none;color:#fff;font-size:1.2rem;cursor:pointer;opacity:.9}
+    .modal-close:hover{opacity:1}
+    .modal-body{padding:18px}
+    .modal-meta{
+      background:#f7fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:14px;color:#2d3748
+    }
+    .modal-meta strong{display:block;font-size:1rem;margin-bottom:6px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-grid.full{grid-template-columns:1fr}
+    label{font-size:.85rem;color:#4a5568;font-weight:600;margin-bottom:6px;display:block}
+    input, select, textarea{
+      width:100%;padding:12px 12px;border:2px solid #e2e8f0;border-radius:12px;font-size:1rem;
+      outline:none;transition:border-color .2s
+    }
+    input:focus, select:focus, textarea:focus{border-color:#c53030}
+    textarea{min-height:90px;resize:vertical}
+    .modal-actions{display:flex;gap:10px;margin-top:14px}
+    .btn{flex:1;padding:12px 14px;border:none;border-radius:12px;font-weight:800;cursor:pointer;font-size:1rem}
+    .btn-primary{background:#c53030;color:#fff}
+    .btn-primary:hover{background:#9b2c2c}
+    .btn-secondary{background:#edf2f7;color:#1a202c}
+    .btn-secondary:hover{background:#e2e8f0}
+    .hint{font-size:.85rem;color:#718096;margin-top:10px}
+    .success-box{
+      display:none;background:#f0fff4;border:1px solid #c6f6d5;color:#22543d;
+      border-radius:12px;padding:12px;margin-top:12px
+    }
+    .success-box.show{display:block}
+
+    .toast{
+      position:fixed;right:16px;bottom:16px;z-index:10000;
+      background:#1a202c;color:#fff;padding:12px 14px;border-radius:12px;
+      box-shadow:0 12px 30px rgba(0,0,0,.25);display:none;max-width:360px
+    }
+    .toast.show{display:block}
+    .toast .t-title{font-weight:800;margin-bottom:4px}
+    .toast .t-text{opacity:.9;font-size:.92rem}
+
+    @media (max-width:768px){
+      .hero{min-height:60vh;padding:3rem 1.5rem}
+      .hero h1{font-size:2rem}
+      .logo{height:85px}
+      .hero p{font-size:1.1rem}
+
+      .slider-wrapper{padding:0}
+      .slider-btn{display:none}
+      .services-slider{padding:1rem .5rem}
+      .service-slide{flex:0 0 clamp(240px, 82vw, 340px)}
+
+      .section-title{font-size:2rem}
+      .map-container{height:420px}
+      .slider-title{font-size:1.5rem}
+    }
+    @media (max-width:480px){
+      .hero{min-height:50vh;padding:2rem 1rem}
+      .logo{height:50px}
+      .hero h1{font-size:1.8rem}
+      .hero p{font-size:1rem}
+      .form-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+
+<body>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="logo-container">
+        <img src="https://i.imgur.com/vJDhtHU.png" alt="MAROGO Logo" class="logo" />
+      </div>
+      <h1>Découvrez le Maroc Intelligemment</h1>
+      <p>Guides locaux, hébergements, activités et restaurants - Tout ce dont vous avez besoin pour un séjour inoubliable au Maroc, en un seul endroit</p>
+    </div>
+  </section>
+
+  <!-- SERVICES SLIDER -->
+  <section class="services-slider-section">
+    <div class="services-slider-container">
+      <h2 class="slider-title">Nos Services</h2>
+
+      <div class="slider-wrapper">
+        <button class="slider-btn" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+
+        <div class="services-slider" id="servicesSlider">
+          <div class="service-slide">
+            <img src="https://i.imgur.com/sw9h9oY.png" alt="Guides Touristiques" class="service-slide-image" />
+            <div class="service-slide-content">
+              <h3>Guides Touristiques</h3>
+              <p>Plus de 8 000 guides certifiés disponibles dans toutes les langues pour vous accompagner dans votre découverte du Maroc.</p>
+              <a href="https://www.marogo.online/services/guides" class="service-slide-btn">Voir les guides</a>
+            </div>
+          </div>
+
+          <div class="service-slide">
+            <img src="https://i.imgur.com/2iDHaI1.jpeg" alt="Hébergements" class="service-slide-image" />
+            <div class="service-slide-content">
+              <h3>Hébergements</h3>
+              <p>Réservez hôtels, riads et maisons d'hôtes avec les meilleurs tarifs garantis. Du luxueux palace au riad authentique.</p>
+              <a href="https://www.marogo.online/services/hébergement" class="service-slide-btn">Trouver un hébergement</a>
+            </div>
+          </div>
+
+          <div class="service-slide">
+            <img src="https://i.imgur.com/6ZnHSz2.png" alt="Activités" class="service-slide-image" />
+            <div class="service-slide-content">
+              <h3>Activités</h3>
+              <p>Kayak, surf, quad, vélo... Découvrez des activités authentiques et mémorables adaptées à tous les niveaux.</p>
+              <a href="https://www.marogo.online/services/activités" class="service-slide-btn">Découvrir les activités</a>
+            </div>
+          </div>
+
+          <div class="service-slide">
+            <img src="https://i.imgur.com/qNhkbHA.png" alt="Restaurants" class="service-slide-image" />
+            <div class="service-slide-content">
+              <h3>Restaurants</h3>
+              <p>Les meilleurs restaurants locaux recommandés et vérifiés par nos utilisateurs. De la cuisine traditionnelle aux saveurs internationales.</p>
+              <a href="https://www.marogo.online/services/restauration-et-livraison" class="service-slide-btn">Explorer les restaurants</a>
+            </div>
+          </div>
+        </div>
+
+        <button class="slider-btn" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+      </div>
+
+      <div class="slider-dots" id="sliderDots"></div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="map-section" id="carte">
+    <div class="map-container-wrapper">
+      <h2 class="section-title">Explorez le Maroc avec notre Carte Interactive</h2>
+      <p class="section-subtitle">Naviguez, zoomez et découvrez hébergements, monuments, activités et restaurants en temps réel</p>
+
+      <div class="map-search-container">
+        <input id="mapSearchInput" class="map-search-input" type="text" placeholder="Rechercher un lieu, un hôtel, une activité..." />
+        <button id="mapSearchBtn" class="map-search-btn"><i class="fas fa-search"></i> Rechercher</button>
+      </div>
+
+      <div class="map-controls">
+        <div class="control-group" style="width:100%; justify-content:center; margin-bottom:10px;">
+          <select id="cityFilter" class="city-filter">
+            <option value="all">Toutes les villes</option>
+            <option value="rabat">Rabat</option>
+            <option value="casablanca">Casablanca</option>
+            <option value="marrakech">Marrakech</option>
+            <option value="tanger">Tanger</option>
+            <option value="fes">Fès</option>
+            <option value="merzouga">Merzouga</option>
+            <option value="ifrane">Ifrane</option>
+            <option value="agadir">Agadir</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <button class="map-filter active" data-type="all"><i class="fas fa-layer-group"></i> Tout afficher</button>
+          <button class="map-filter" data-type="hotels"><i class="fas fa-hotel"></i> Hébergements</button>
+          <button class="map-filter" data-type="activities"><i class="fas fa-hiking"></i> Activités</button>
+          <button class="map-filter" data-type="restaurants"><i class="fas fa-utensils"></i> Restaurants</button>
+          <button class="map-filter" data-type="monuments"><i class="fas fa-monument"></i> Monuments</button>
+          <button class="map-filter" data-type="clubs"><i class="fas fa-music"></i> Clubs & Loisirs</button>
+        </div>
+      </div>
+
+      <div class="map-container"><div id="map"></div></div>
+    </div>
+  </section>
+
+  <!-- SERVICES GRID -->
+  <section class="services" id="services">
+    <h2 class="section-title">Tous Nos Services</h2>
+    <p class="section-subtitle">Une plateforme tout-en-un pour simplifier votre voyage au Maroc</p>
+
+    <div class="services-grid">
+      <div class="service-card" onclick="window.location.href='https://www.marogo.online/services/guides'">
+        <div class="service-icon">🗺️</div>
+        <h3>Guides Touristiques</h3>
+        <p>Plus de 200 guides certifiés disponibles dans toutes les langues pour vous accompagner</p>
+      </div>
+
+      <div class="service-card" onclick="window.location.href='https://www.marogo.online/services/hébergement'">
+        <div class="service-icon">🏨</div>
+        <h3>Hébergements</h3>
+        <p>Réservez hôtels, riads et maisons d'hôtes avec les meilleurs tarifs garantis</p>
+      </div>
+
+      <div class="service-card" onclick="window.location.href='https://www.marogo.online/services/activités'">
+        <div class="service-icon">🎯</div>
+        <h3>Activités</h3>
+        <p>Kayak, surf, quad, vélo... Découvrez des activités authentiques et mémorables</p>
+      </div>
+
+      <div class="service-card" onclick="window.location.href='https://www.marogo.online/services/restauration-et-livraison'">
+        <div class="service-icon">🍽️</div>
+        <h3>Restaurants</h3>
+        <p>Les meilleurs restaurants locaux recommandés et vérifiés par nos utilisateurs</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="fonctionnalites">
+    <div class="features-container">
+      <h2 class="section-title">Pourquoi choisir MAROGO ?</h2>
+      <p class="section-subtitle">Une expérience touristique intelligente et sans tracas</p>
+
+      <div class="features-grid">
+        <div class="feature-item"><div class="feature-icon">🌍</div><div class="feature-content"><h4>Multilingue</h4><p>Français, Anglais, Espagnol, Darija - Communiquez facilement</p></div></div>
+        <div class="feature-item"><div class="feature-icon">🎯</div><div class="feature-content"><h4>Carte Interactive</h4><p>Monuments, hôtels, restaurants et activités en temps réel</p></div></div>
+        <div class="feature-item"><div class="feature-icon">✅</div><div class="feature-content"><h4>Services vérifiés</h4><p>Sélection qualitative & expérience fiable</p></div></div>
+        <div class="feature-item"><div class="feature-icon">💳</div><div class="feature-content"><h4>Paiement Sécurisé</h4><p>Réservation et paiement en ligne 100% sécurisés</p></div></div>
+        <div class="feature-item"><div class="feature-icon">⭐</div><div class="feature-content"><h4>Avis Vérifiés</h4><p>Lisez les expériences authentiques d'autres voyageurs</p></div></div>
+        <div class="feature-item"><div class="feature-icon">📞</div><div class="feature-content"><h4>Support 24/7</h4><p>Assistance multilingue disponible à tout moment</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats">
+    <div class="stats-container">
+      <h2 class="section-title" style="color:white">MAROGO en chiffres</h2>
+      <div class="stats-grid">
+        <div class="stat-item"><h3>18 000+</h3><p>Visiteurs sur nos plateformes</p></div>
+        <div class="stat-item"><h3>200+</h3><p>Guides certifiés</p></div>
+        <div class="stat-item"><h3>300+</h3><p>Clubs partenaires</p></div>
+        <div class="stat-item"><h3>24/7</h3><p>Support client</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <h2>Prêt à découvrir le Maroc ?</h2>
+    <p>Téléchargez l'application MAROGO et commencez votre aventure dès maintenant</p>
+
+    <div class="app-buttons">
+      <a href="#" class="app-btn">
+        <svg class="app-icon" viewBox="0 0 384 512" fill="currentColor">
+          <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/>
+        </svg>
+        <div class="app-btn-text"><span class="small-text">Télécharger sur</span><span class="big-text">App Store</span></div>
+      </a>
+
+      <a href="#" class="app-btn">
+        <svg class="app-icon" viewBox="0 0 512 512" fill="currentColor">
+          <path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58.9-34.1-65.7 64.5 65.7 64.5 58.9-34.1c18-10.3 25.5-26.2 25.5-45.4s-7.5-35.1-25.5-45.4zM104.6 499l220.7-121.3-60.1-60.1L104.6 499z"/>
+        </svg>
+        <div class="app-btn-text"><span class="small-text">Disponible sur</span><span class="big-text">Google Play</span></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-section">
+        <h4>MAROGO</h4>
+        <p style="color:#a0aec0">Le Maroc en un Clic - Votre compagnon de voyage intelligent</p>
+      </div>
+
+      <div class="footer-section">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="https://www.marogo.online/services/guides">Guides Touristiques</a></li>
+          <li><a href="https://www.marogo.online/services/hébergement">Hébergements</a></li>
+          <li><a href="https://www.marogo.online/services/activités">Activités</a></li>
+          <li><a href="https://www.marogo.online/services/restauration-et-livraison">Restaurants</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h4>Partenaires</h4>
+        <ul>
+          <li><a href="#">Devenir Guide</a></li>
+          <li><a href="#">Devenir Partenaire</a></li>
+          <li><a href="#">Programme d'Affiliation</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h4>À propos</h4>
+        <ul>
+          <li><a href="#">Qui sommes-nous</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">CGU</a></li>
+          <li><a href="#">Confidentialité</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 MAROGO. Tous droits réservés. | Siège: Rabat, Maroc</p>
+    </div>
+  </footer>
+
+  <!-- ===== MODAL RESERVATION ===== -->
+  <div class="modal-overlay" id="bookingOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+      <div class="modal-header">
+        <h3 id="bookingTitle">Réservation</h3>
+        <button class="modal-close" id="closeBooking" aria-label="Fermer"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-meta" id="bookingMeta"></div>
+
+        <form id="bookingForm">
+          <div class="form-grid">
+            <div>
+              <label>Nom complet</label>
+              <input type="text" id="bkName" required placeholder="Votre nom" />
+            </div>
+            <div>
+              <label>Téléphone</label>
+              <input type="tel" id="bkPhone" required placeholder="+212 ..." />
+            </div>
+
+            <div>
+              <label>Email</label>
+              <input type="email" id="bkEmail" required placeholder="exemple@mail.com" />
+            </div>
+            <div>
+              <label>Ville</label>
+              <input type="text" id="bkCity" placeholder="Rabat" />
+            </div>
+          </div>
+
+          <!-- Activité -->
+          <div class="form-grid" id="activityFields" style="margin-top:12px; display:none;">
+            <div>
+              <label>Date (activité)</label>
+              <input type="date" id="bkDate" />
+            </div>
+            <div>
+              <label>Heure</label>
+              <input type="time" id="bkTime" />
+            </div>
+            <div>
+              <label>Nombre de personnes</label>
+              <select id="bkPeople">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4">4</option><option value="5">5</option><option value="6+">6+</option>
+              </select>
+            </div>
+            <div>
+              <label>Niveau</label>
+              <select id="bkLevel">
+                <option value="Débutant">Débutant</option>
+                <option value="Intermédiaire">Intermédiaire</option>
+                <option value="Avancé">Avancé</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Hébergement -->
+          <div class="form-grid" id="hotelFields" style="margin-top:12px; display:none;">
+            <div>
+              <label>Date d'arrivée</label>
+              <input type="date" id="bkCheckin" />
+            </div>
+            <div>
+              <label>Date de départ</label>
+              <input type="date" id="bkCheckout" />
+            </div>
+            <div>
+              <label>Adultes</label>
+              <select id="bkAdults">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4">4</option><option value="5">5</option><option value="6+">6+</option>
+              </select>
+            </div>
+            <div>
+              <label>Chambres</label>
+              <select id="bkRooms">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4+">4+</option>
+              </select>
+            </div>
+
+            <div class="form-grid full" style="grid-column:1/-1">
+              <div>
+                <label>Nuits (auto)</label>
+                <input type="text" id="bkNights" readonly placeholder="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid full" style="margin-top:12px;">
+            <div>
+              <label>Message (optionnel)</label>
+              <textarea id="bkMessage" placeholder="Vos préférences, demandes spéciales..."></textarea>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="cancelBooking">Annuler</button>
+            <button type="submit" class="btn btn-primary" id="submitBookingBtn">Confirmer la réservation</button>
+          </div>
+
+          <div class="success-box" id="successBox"></div>
+          <p class="hint">* Démo: confirmation propre. Plus tard on peut connecter WhatsApp / Email / API.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <div class="t-title" id="toastTitle">Réservation confirmée ✅</div>
+    <div class="t-text" id="toastText"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+  <script>
+    /* =========================
+       SLIDER (mobile friendly + dots)
+    ========================== */
+    const slider = document.getElementById("servicesSlider");
+    const slides = Array.from(slider.querySelectorAll(".service-slide"));
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const dotsWrap = document.getElementById("sliderDots");
+    const GAP = 24;
+    const BASE_WIDTH = 280;
+
+    const isMobile = () => window.matchMedia("(max-width: 768px)").matches;
+    const stepSize = () => {
+      const first = slides[0];
+      if (!first) return BASE_WIDTH + GAP;
+      const w = first.getBoundingClientRect().width;
+      return w + GAP;
+    };
+
+    function createDots() {
+      dotsWrap.innerHTML = "";
+      slides.forEach((_, idx) => {
+        const d = document.createElement("div");
+        d.className = "dot" + (idx === 0 ? " active" : "");
+        d.addEventListener("click", () => {
+          slider.scrollTo({ left: idx * stepSize(), behavior: "smooth" });
+        });
+        dotsWrap.appendChild(d);
+      });
+    }
+
+    function setActiveDotFromScroll() {
+      const idx = Math.round(slider.scrollLeft / stepSize());
+      const dots = dotsWrap.querySelectorAll(".dot");
+      dots.forEach((d, i) => d.classList.toggle("active", i === Math.min(idx, dots.length - 1)));
+    }
+
+    function updateButtonsState() {
+      if (isMobile()) return;
+      const atStart = slider.scrollLeft <= 10;
+      const atEnd = slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 10;
+      prevBtn.style.opacity = atStart ? "0.5" : "1";
+      prevBtn.style.cursor = atStart ? "not-allowed" : "pointer";
+      nextBtn.style.opacity = atEnd ? "0.5" : "1";
+      nextBtn.style.cursor = atEnd ? "not-allowed" : "pointer";
+    }
+
+    function scrollByStep(dir) {
+      slider.scrollBy({ left: dir * stepSize(), behavior: "smooth" });
+    }
+    prevBtn.addEventListener("click", () => scrollByStep(-1));
+    nextBtn.addEventListener("click", () => scrollByStep(1));
+
+    let autoScrollInterval;
+    function startAutoScroll() {
+      if (isMobile()) return;
+      stopAutoScroll();
+      autoScrollInterval = setInterval(() => {
+        const atEnd = slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 2;
+        slider.scrollTo({ left: atEnd ? 0 : slider.scrollLeft + stepSize(), behavior: "smooth" });
+      }, 5000);
+    }
+    function stopAutoScroll() { if (autoScrollInterval) clearInterval(autoScrollInterval); }
+
+    slider.addEventListener("scroll", () => {
+      setActiveDotFromScroll();
+      updateButtonsState();
+    });
+
+    ["mouseenter","mouseleave"].forEach(evt => {
+      if (evt === "mouseenter") {
+        slider.addEventListener(evt, stopAutoScroll);
+        prevBtn.addEventListener(evt, stopAutoScroll);
+        nextBtn.addEventListener(evt, stopAutoScroll);
+      } else {
+        slider.addEventListener(evt, startAutoScroll);
+        prevBtn.addEventListener(evt, startAutoScroll);
+        nextBtn.addEventListener(evt, startAutoScroll);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      createDots();
+      setActiveDotFromScroll();
+      updateButtonsState();
+      startAutoScroll();
+    });
+
+    createDots();
+    setActiveDotFromScroll();
+    updateButtonsState();
+    startAutoScroll();
+
+    /* =========================
+       MODAL + CONFIRMATION
+    ========================== */
+    const overlay = document.getElementById("bookingOverlay");
+    const closeBooking = document.getElementById("closeBooking");
+    const cancelBooking = document.getElementById("cancelBooking");
+    const bookingTitle = document.getElementById("bookingTitle");
+    const bookingMeta = document.getElementById("bookingMeta");
+    const bookingForm = document.getElementById("bookingForm");
+    const activityFields = document.getElementById("activityFields");
+    const hotelFields = document.getElementById("hotelFields");
+    const successBox = document.getElementById("successBox");
+    const submitBtn = document.getElementById("submitBookingBtn");
+
+    const bkCheckin = document.getElementById("bkCheckin");
+    const bkCheckout = document.getElementById("bkCheckout");
+    const bkNights = document.getElementById("bkNights");
+    const bkDate = document.getElementById("bkDate");
+    const bkTime = document.getElementById("bkTime");
+
+    const toast = document.getElementById("toast");
+    const toastText = document.getElementById("toastText");
+
+    let currentBooking = null;
+
+    function escapeHTML(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2,"0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
+
+    function nextHourTime() {
+      const d = new Date();
+      d.setMinutes(0,0,0);
+      d.setHours(d.getHours()+1);
+      const pad = n => String(n).padStart(2,"0");
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function calcNights(ci, co) {
+      if (!ci || !co) return 0;
+      const a = new Date(ci);
+      const b = new Date(co);
+      const diff = Math.round((b - a) / (1000*60*60*24));
+      return diff > 0 ? diff : 0;
+    }
+
+    function showToast(message) {
+      toastText.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 3500);
+    }
+
+    function openBookingModal(data) {
+      currentBooking = data;
+
+      successBox.classList.remove("show");
+      successBox.innerHTML = "";
+      submitBtn.disabled = false;
+
+      const typeLabel = data.type === "activities" ? "Réservation d'activité"
+                      : data.type === "hotels" ? "Réservation hébergement"
+                      : "Réservation";
+      bookingTitle.textContent = typeLabel;
+
+      bookingMeta.innerHTML = `
+        <strong>${escapeHTML(data.title)}</strong>
+        <div style="font-size:.9rem;color:#4a5568">
+          <div><i class="fas fa-map-marker-alt"></i> ${escapeHTML(data.city)} — ${escapeHTML(data.address || "")}</div>
+          <div><i class="fas fa-tag"></i> ${escapeHTML(data.price || "")} &nbsp; • &nbsp; <i class="fas fa-star"></i> ${escapeHTML(data.rating || "")}/5</div>
+          <div style="margin-top:6px"><i class="fas fa-info-circle"></i> ${escapeHTML(data.desc || "")}</div>
+        </div>
+      `;
+
+      document.getElementById("bkCity").value = data.city || "";
+
+      activityFields.style.display = data.type === "activities" ? "grid" : "none";
+      hotelFields.style.display = data.type === "hotels" ? "grid" : "none";
+
+      if (data.type === "activities") {
+        bkDate.value = todayISO();
+        bkTime.value = nextHourTime();
+      }
+      if (data.type === "hotels") {
+        const t = todayISO();
+        bkCheckin.value = t;
+        bkCheckout.value = "";
+        bkNights.value = "0";
+      }
+
+      overlay.classList.add("show");
+      overlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeBookingModal() {
+      overlay.classList.remove("show");
+      overlay.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      currentBooking = null;
+      bookingForm.reset();
+      activityFields.style.display = "none";
+      hotelFields.style.display = "none";
+      successBox.classList.remove("show");
+      successBox.innerHTML = "";
+      submitBtn.disabled = false;
+    }
+
+    closeBooking.addEventListener("click", closeBookingModal);
+    cancelBooking.addEventListener("click", closeBookingModal);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) closeBookingModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && overlay.classList.contains("show")) closeBookingModal(); });
+
+    function updateNights() {
+      const n = calcNights(bkCheckin.value, bkCheckout.value);
+      bkNights.value = String(n);
+    }
+    bkCheckin.addEventListener("change", updateNights);
+    bkCheckout.addEventListener("change", updateNights);
+
+    bookingForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!currentBooking) return;
+
+      if (currentBooking.type === "hotels") {
+        const n = calcNights(bkCheckin.value, bkCheckout.value);
+        if (n <= 0) {
+          successBox.classList.add("show");
+          successBox.innerHTML = "⚠️ Merci de choisir une <b>date de départ</b> après la date d'arrivée.";
+          return;
+        }
+      }
+
+      const ref = "MRG-" + Math.random().toString(16).slice(2, 8).toUpperCase();
+      const name = document.getElementById("bkName").value.trim();
+      const phone = document.getElementById("bkPhone").value.trim();
+
+      let extra = "";
+      if (currentBooking.type === "activities") {
+        extra = `📅 ${bkDate.value || "-"} • ⏰ ${bkTime.value || "-"} • 👥 ${document.getElementById("bkPeople").value}`;
+      } else if (currentBooking.type === "hotels") {
+        extra = `🛎️ ${bkCheckin.value || "-"} → ${bkCheckout.value || "-"} • 🌙 ${bkNights.value} nuit(s)`;
+      }
+
+      successBox.classList.add("show");
+      successBox.innerHTML = `
+        <div style="font-weight:800;margin-bottom:6px;">✅ Réservation confirmée !</div>
+        <div style="font-size:.95rem;">
+          Référence: <b>${ref}</b><br/>
+          Service: <b>${escapeHTML(currentBooking.title)}</b><br/>
+          ${extra ? extra + "<br/>" : ""}
+          Nom: <b>${escapeHTML(name)}</b> • Tél: <b>${escapeHTML(phone)}</b>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:10px;">
+          <button type="button" class="btn btn-secondary" onclick="(${closeBookingModal.toString()})();">Fermer</button>
+        </div>
+      `;
+      submitBtn.disabled = true;
+
+      showToast(`Référence ${ref} — ${currentBooking.title}`);
+      console.log("✅ Booking confirmed:", { ref, service: currentBooking, name, phone });
+    });
+
+    /* =========================
+       MAP (NO GUIDES) + All Types in All Cities
+    ========================== */
+    const map = L.map("map").setView([33.9716, -6.8498], 6);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 18
+    }).addTo(map);
+
+    const COLORS = { hotels:"#3182ce", activities:"#38a169", restaurants:"#d69e2e", monuments:"#c53030", clubs:"#805ad5" };
+    const EMOJIS = { hotels:"🏨", activities:"🎯", restaurants:"🍽️", monuments:"🕌", clubs:"🎉" };
+    const TYPE_LABELS = { hotels:"Hébergement", activities:"Activité", restaurants:"Restaurant", monuments:"Monument", clubs:"Club & Loisirs" };
+
+    function createCustomIcon(type){
+      return L.divIcon({
+        html:`<div style="background-color:${COLORS[type]};width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 12px rgba(0,0,0,.3);border:3px solid white;color:white;">${EMOJIS[type]}</div>`,
+        className:"custom-icon",
+        iconSize:[40,40],
+        iconAnchor:[20,40]
+      });
+    }
+
+    const allLocations = [
+      /* ========= RABAT ========= */
+      {lat:34.0350,lng:-6.8360,type:"activities",city:"Rabat",cityKey:"rabat",title:"Kayak sur le Bouregreg",desc:"Balade guidée en kayak sur l'estuaire.",rating:"4.8",price:"150 DH/personne",address:"Bouregreg, Rabat"},
+      {lat:34.0321,lng:-6.8254,type:"activities",city:"Rabat",cityKey:"rabat",title:"Surf (Plage de Rabat)",desc:"Cours de surf pour tous niveaux.",rating:"4.5",price:"250 DH/2h",address:"Plage, Rabat"},
+      {lat:34.0156,lng:-6.8327,type:"hotels",city:"Rabat",cityKey:"rabat",title:"Sofitel Rabat Jardin des Roses",desc:"Hôtel 5 étoiles luxueux.",rating:"4.8",price:"À partir de 1500 DH/nuit",address:"Souissi, Rabat"},
+      {lat:34.0301,lng:-6.8402,type:"hotels",city:"Rabat",cityKey:"rabat",title:"Riad Kalaa",desc:"Riad traditionnel dans la médina.",rating:"4.7",price:"À partir de 600 DH/nuit",address:"Médina, Rabat"},
+      {lat:34.0221,lng:-6.8345,type:"restaurants",city:"Rabat",cityKey:"rabat",title:"Dar Rbatia",desc:"Cuisine marocaine traditionnelle.",rating:"4.7",price:"150-300 DH",address:"Médina, Rabat"},
+      {lat:34.0182,lng:-6.8473,type:"restaurants",city:"Rabat",cityKey:"rabat",title:"Le Grand Comptoir",desc:"Cuisine française & bar à vin.",rating:"4.5",price:"200-400 DH",address:"Av. Mohammed V, Rabat"},
+      {lat:34.0240,lng:-6.8243,type:"monuments",city:"Rabat",cityKey:"rabat",title:"Tour Hassan",desc:"Minaret emblématique & mausolée.",rating:"4.9",price:"Gratuit",address:"Hassan, Rabat"},
+      {lat:34.0225,lng:-6.8332,type:"monuments",city:"Rabat",cityKey:"rabat",title:"Kasbah des Oudayas",desc:"Forteresse historique & vue océan.",rating:"4.7",price:"Gratuit",address:"Oudayas, Rabat"},
+      {lat:34.0168,lng:-6.8493,type:"clubs",city:"Rabat",cityKey:"rabat",title:"Theatro Night Club",desc:"Club branché avec DJ.",rating:"4.4",price:"100-200 DH",address:"Rabat"},
+
+      /* ========= CASABLANCA ========= */
+      {lat:33.6084,lng:-7.6326,type:"activities",city:"Casablanca",cityKey:"casablanca",title:"Visite Mosquée Hassan II",desc:"Visite guidée incontournable.",rating:"4.9",price:"140 DH",address:"Hassan II, Casablanca"},
+      {lat:33.5883,lng:-7.6506,type:"activities",city:"Casablanca",cityKey:"casablanca",title:"Corniche Ain Diab",desc:"Balade mer + cafés.",rating:"4.6",price:"Gratuit",address:"Ain Diab"},
+      {lat:33.5738,lng:-7.5896,type:"hotels",city:"Casablanca",cityKey:"casablanca",title:"Hôtel Casa (exemple)",desc:"Hôtel proche centre-ville.",rating:"4.6",price:"À partir de 900 DH/nuit",address:"Centre, Casablanca"},
+      {lat:33.5899,lng:-7.6468,type:"hotels",city:"Casablanca",cityKey:"casablanca",title:"Hôtel Corniche (exemple)",desc:"Proche plage et corniche.",rating:"4.5",price:"À partir de 1100 DH/nuit",address:"Ain Diab"},
+      {lat:33.5925,lng:-7.6199,type:"restaurants",city:"Casablanca",cityKey:"casablanca",title:"Restaurant Central (exemple)",desc:"Poisson & spécialités.",rating:"4.5",price:"120-250 DH",address:"Centre, Casablanca"},
+      {lat:33.5808,lng:-7.6075,type:"restaurants",city:"Casablanca",cityKey:"casablanca",title:"Bistro Maarif (exemple)",desc:"Cuisine moderne.",rating:"4.4",price:"150-300 DH",address:"Maarif"},
+      {lat:33.6086,lng:-7.6327,type:"monuments",city:"Casablanca",cityKey:"casablanca",title:"Mosquée Hassan II",desc:"Monument phare du Maroc.",rating:"4.9",price:"Visite payante",address:"Casablanca"},
+      {lat:33.5948,lng:-7.6207,type:"monuments",city:"Casablanca",cityKey:"casablanca",title:"Quartier Art Déco",desc:"Promenade architecture.",rating:"4.6",price:"Gratuit",address:"Centre-ville"},
+      {lat:33.5900,lng:-7.6520,type:"clubs",city:"Casablanca",cityKey:"casablanca",title:"Beach Club (exemple)",desc:"Ambiance lounge.",rating:"4.3",price:"150-300 DH",address:"Ain Diab"},
+
+      /* ========= MARRAKECH ========= */
+      {lat:31.6258,lng:-7.9892,type:"activities",city:"Marrakech",cityKey:"marrakech",title:"Jemaa el-Fna (tour)",desc:"Ambiance + souks.",rating:"4.8",price:"200 DH/personne",address:"Jemaa el-Fna"},
+      {lat:31.6340,lng:-7.9990,type:"activities",city:"Marrakech",cityKey:"marrakech",title:"Quad Palmeraie",desc:"Balade quad.",rating:"4.6",price:"450 DH/2h",address:"Palmeraie"},
+      {lat:31.6346,lng:-8.0083,type:"hotels",city:"Marrakech",cityKey:"marrakech",title:"Hôtel Marrakech (exemple)",desc:"Proche centre.",rating:"4.6",price:"À partir de 900 DH/nuit",address:"Guéliz"},
+      {lat:31.6215,lng:-7.9846,type:"hotels",city:"Marrakech",cityKey:"marrakech",title:"Riad Médina (exemple)",desc:"Riad authentique.",rating:"4.7",price:"À partir de 650 DH/nuit",address:"Médina"},
+      {lat:31.6290,lng:-7.9895,type:"restaurants",city:"Marrakech",cityKey:"marrakech",title:"Resto Médina (exemple)",desc:"Tajines & grillades.",rating:"4.6",price:"120-300 DH",address:"Médina"},
+      {lat:31.6368,lng:-8.0111,type:"restaurants",city:"Marrakech",cityKey:"marrakech",title:"Resto Guéliz (exemple)",desc:"Cuisine internationale.",rating:"4.5",price:"150-350 DH",address:"Guéliz"},
+      {lat:31.6319,lng:-7.9896,type:"monuments",city:"Marrakech",cityKey:"marrakech",title:"Koutoubia",desc:"Mosquée emblématique.",rating:"4.8",price:"Gratuit",address:"Marrakech"},
+      {lat:31.6196,lng:-7.9896,type:"monuments",city:"Marrakech",cityKey:"marrakech",title:"Jardin Majorelle",desc:"Jardin & musée.",rating:"4.7",price:"Payant",address:"Majorelle"},
+      {lat:31.6312,lng:-8.0101,type:"clubs",city:"Marrakech",cityKey:"marrakech",title:"Club Marrakech (exemple)",desc:"DJ & nightlife.",rating:"4.4",price:"150-300 DH",address:"Marrakech"},
+
+      /* ========= TANGER ========= */
+      {lat:35.7806,lng:-5.8120,type:"activities",city:"Tanger",cityKey:"tanger",title:"Cap Spartel & Grottes",desc:"Vue océan + visite.",rating:"4.7",price:"200 DH/personne",address:"Cap Spartel"},
+      {lat:35.7897,lng:-5.8127,type:"activities",city:"Tanger",cityKey:"tanger",title:"Médina & Kasbah",desc:"Histoire + panoramas.",rating:"4.8",price:"220 DH/personne",address:"Kasbah"},
+      {lat:35.7830,lng:-5.8015,type:"hotels",city:"Tanger",cityKey:"tanger",title:"Hôtel Tanger (exemple)",desc:"Vue mer.",rating:"4.6",price:"À partir de 1000 DH/nuit",address:"Corniche"},
+      {lat:35.7720,lng:-5.8100,type:"hotels",city:"Tanger",cityKey:"tanger",title:"Riad Tanger (exemple)",desc:"Charme médina.",rating:"4.5",price:"À partir de 700 DH/nuit",address:"Médina"},
+      {lat:35.7840,lng:-5.8120,type:"restaurants",city:"Tanger",cityKey:"tanger",title:"Resto Poisson (exemple)",desc:"Poisson frais.",rating:"4.5",price:"120-300 DH",address:"Port"},
+      {lat:35.7886,lng:-5.8125,type:"monuments",city:"Tanger",cityKey:"tanger",title:"Kasbah de Tanger",desc:"Site historique.",rating:"4.7",price:"Gratuit/Payant",address:"Kasbah"},
+      {lat:35.7765,lng:-5.8070,type:"clubs",city:"Tanger",cityKey:"tanger",title:"Sky Lounge (exemple)",desc:"Rooftop.",rating:"4.3",price:"100-250 DH",address:"Tanger"},
+
+      /* ========= FÈS ========= */
+      {lat:34.0331,lng:-5.0003,type:"activities",city:"Fès",cityKey:"fes",title:"Médina Fès el Bali",desc:"Artisans, tanneries.",rating:"4.9",price:"250 DH/personne",address:"Fès el Bali"},
+      {lat:34.0300,lng:-4.9900,type:"hotels",city:"Fès",cityKey:"fes",title:"Riad Fès (exemple)",desc:"Riad traditionnel.",rating:"4.7",price:"À partir de 650 DH/nuit",address:"Médina"},
+      {lat:34.0350,lng:-5.0150,type:"hotels",city:"Fès",cityKey:"fes",title:"Hôtel Fès (exemple)",desc:"Confort moderne.",rating:"4.6",price:"À partir de 800 DH/nuit",address:"Ville Nouvelle"},
+      {lat:34.0335,lng:-5.0010,type:"restaurants",city:"Fès",cityKey:"fes",title:"Restaurant Fassi (exemple)",desc:"Cuisine fassie.",rating:"4.6",price:"120-280 DH",address:"Fès"},
+      {lat:34.0332,lng:-5.0020,type:"monuments",city:"Fès",cityKey:"fes",title:"Al Quaraouiyine (extérieur)",desc:"Lieu emblématique.",rating:"4.8",price:"Gratuit",address:"Fès"},
+      {lat:34.0410,lng:-5.0030,type:"clubs",city:"Fès",cityKey:"fes",title:"Lounge Fès (exemple)",desc:"Ambiance chill.",rating:"4.2",price:"80-200 DH",address:"Fès"},
+
+      /* ========= MERZOUGA ========= */
+      {lat:31.0994,lng:-4.0127,type:"activities",city:"Merzouga",cityKey:"merzouga",title:"Dromadaire au coucher du soleil",desc:"Expérience dunes.",rating:"4.9",price:"350 DH/personne",address:"Erg Chebbi"},
+      {lat:31.0930,lng:-4.0100,type:"hotels",city:"Merzouga",cityKey:"merzouga",title:"Camp Désert (exemple)",desc:"Nuit en camp confortable.",rating:"4.8",price:"À partir de 900 DH/nuit",address:"Dunes"},
+      {lat:31.0950,lng:-4.0130,type:"restaurants",city:"Merzouga",cityKey:"merzouga",title:"Auberge Resto (exemple)",desc:"Cuisine locale.",rating:"4.5",price:"80-200 DH",address:"Merzouga"},
+      {lat:31.1200,lng:-4.0200,type:"monuments",city:"Merzouga",cityKey:"merzouga",title:"Erg Chebbi",desc:"Dunes mythiques.",rating:"4.9",price:"Gratuit",address:"Merzouga"},
+      {lat:31.1000,lng:-4.0150,type:"clubs",city:"Merzouga",cityKey:"merzouga",title:"Soirée Gnawa (exemple)",desc:"Musique locale.",rating:"4.7",price:"Inclus/100 DH",address:"Camp"},
+
+      /* ========= IFRANE ========= */
+      {lat:33.5331,lng:-5.1106,type:"activities",city:"Ifrane",cityKey:"ifrane",title:"Forêt de cèdres + singes",desc:"Balade nature.",rating:"4.7",price:"Gratuit",address:"Azrou/Ifrane"},
+      {lat:33.5335,lng:-5.1055,type:"hotels",city:"Ifrane",cityKey:"ifrane",title:"Hôtel Ifrane (exemple)",desc:"Séjour nature.",rating:"4.6",price:"À partir de 700 DH/nuit",address:"Ifrane"},
+      {lat:33.5322,lng:-5.1100,type:"restaurants",city:"Ifrane",cityKey:"ifrane",title:"Chalet Resto (exemple)",desc:"Cuisine montagne.",rating:"4.5",price:"90-220 DH",address:"Ifrane"},
+      {lat:33.5310,lng:-5.1100,type:"monuments",city:"Ifrane",cityKey:"ifrane",title:"Dayet Aoua",desc:"Lac naturel.",rating:"4.6",price:"Gratuit",address:"Proche Ifrane"},
+      {lat:33.5345,lng:-5.1120,type:"clubs",city:"Ifrane",cityKey:"ifrane",title:"Café Lounge (exemple)",desc:"Ambiance calme.",rating:"4.3",price:"50-150 DH",address:"Ifrane"},
+
+      /* ========= AGADIR ========= */
+      {lat:30.4170,lng:-9.5981,type:"activities",city:"Agadir",cityKey:"agadir",title:"Surf Taghazout",desc:"Spot surf + coach.",rating:"4.8",price:"300 DH/personne",address:"Taghazout"},
+      {lat:30.4278,lng:-9.5981,type:"hotels",city:"Agadir",cityKey:"agadir",title:"Hôtel Agadir (exemple)",desc:"Proche plage.",rating:"4.6",price:"À partir de 850 DH/nuit",address:"Agadir"},
+      {lat:30.4255,lng:-9.5832,type:"restaurants",city:"Agadir",cityKey:"agadir",title:"Resto Poisson (exemple)",desc:"Spécialités mer.",rating:"4.5",price:"120-300 DH",address:"Agadir"},
+      {lat:30.4030,lng:-9.5860,type:"monuments",city:"Agadir",cityKey:"agadir",title:"Kasbah Agadir Oufella",desc:"Vue panoramique.",rating:"4.8",price:"Gratuit/Payant",address:"Agadir"},
+      {lat:30.4200,lng:-9.6050,type:"clubs",city:"Agadir",cityKey:"agadir",title:"Beach Club Agadir (exemple)",desc:"Ambiance nuit.",rating:"4.3",price:"120-300 DH",address:"Agadir"},
+    ];
+
+    allLocations.forEach((loc, idx) => loc._id = idx);
+
+    function createPopupContent(loc){
+      const needsBooking = (loc.type === "activities" || loc.type === "hotels");
+      const btnText = needsBooking ? "Réserver" : "Voir détails";
+      const action = needsBooking
+        ? `openBookingFromMap(${loc._id})`
+        : `alert('Détails: ${escapeHTML(loc.title)} — ${escapeHTML(loc.city)}')`;
+
+      return `
+        <div class="custom-popup">
+          <span class="location-type">${TYPE_LABELS[loc.type]}</span>
+          <h4>${escapeHTML(loc.title)}</h4>
+          <p><strong><i class="fas fa-map-marker-alt"></i> ${escapeHTML(loc.city)}</strong></p>
+          <p><i class="fas fa-info-circle"></i> ${escapeHTML(loc.desc)}</p>
+          <p><i class="fas fa-map-pin"></i> ${escapeHTML(loc.address || "")}</p>
+          <p class="rating"><i class="fas fa-star"></i> ${escapeHTML(loc.rating)}/5.0</p>
+          <p class="price"><i class="fas fa-tag"></i> ${escapeHTML(loc.price)}</p>
+          <button onclick="${action}">${btnText}</button>
+        </div>
+      `;
+    }
+
+    window.openBookingFromMap = function(id){
+      const loc = allLocations.find(x => x._id === id);
+      if (!loc) return;
+      openBookingModal(loc);
+    };
+
+    let allMarkers = [];
+
+    function clearMarkers(){
+      allMarkers.forEach(m => map.removeLayer(m.marker));
+      allMarkers = [];
+    }
+
+    function addMarkers(locations){
+      locations.forEach(loc => {
+        const marker = L.marker([loc.lat, loc.lng], {
+          icon: createCustomIcon(loc.type),
+          title: loc.title
+        })
+        .addTo(map)
+        .bindPopup(createPopupContent(loc));
+
+        allMarkers.push({
+          marker,
+          type: loc.type,
+          cityKey: loc.cityKey,
+          text: (loc.title + " " + loc.city + " " + loc.desc + " " + (loc.address||"")).toLowerCase()
+        });
+      });
+    }
+
+    addMarkers(allLocations);
+
+    /* Search */
+    const mapSearchInput = document.getElementById("mapSearchInput");
+    const mapSearchBtn = document.getElementById("mapSearchBtn");
+
+    function applyOpacityBySearch(term){
+      if (!term) { allMarkers.forEach(i => i.marker.setOpacity(1)); return; }
+      allMarkers.forEach(i => i.marker.setOpacity(i.text.includes(term) ? 1 : 0.25));
+    }
+    function performSearch(){
+      const term = (mapSearchInput.value || "").toLowerCase().trim();
+      applyOpacityBySearch(term);
+    }
+    mapSearchBtn.addEventListener("click", performSearch);
+    mapSearchInput.addEventListener("keyup", e => { if (e.key === "Enter") performSearch(); });
+
+    /* Filters */
+    const mapFilters = document.querySelectorAll(".map-filter");
+    const cityFilter = document.getElementById("cityFilter");
+
+    let activeType = "all";
+    let activeCity = "all";
+
+    function setActiveFilterBtn(type){
+      mapFilters.forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-type") === type));
+    }
+
+    function filterData(){
+      const filtered = allLocations.filter(loc => {
+        const okType = (activeType === "all") || (loc.type === activeType);
+        const okCity = (activeCity === "all") || (loc.cityKey === activeCity);
+        return okType && okCity;
+      });
+
+      clearMarkers();
+      addMarkers(filtered);
+
+      const cityViews = {
+        rabat:[34.0209,-6.8416,12],
+        casablanca:[33.5731,-7.5898,12],
+        marrakech:[31.6295,-7.9811,12],
+        tanger:[35.7595,-5.8339,12],
+        fes:[34.0331,-5.0003,12],
+        merzouga:[31.0994,-4.0127,12],
+        ifrane:[33.5331,-5.1106,13],
+        agadir:[30.4278,-9.5981,12],
+        all:[33.9716,-6.8498,6]
+      };
+      const v = cityViews[activeCity] || cityViews.all;
+      map.setView([v[0], v[1]], v[2]);
+
+      const term = (mapSearchInput.value || "").toLowerCase().trim();
+      applyOpacityBySearch(term);
+    }
+
+    mapFilters.forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeType = btn.getAttribute("data-type");
+        setActiveFilterBtn(activeType);
+        filterData();
+      });
+    });
+
+    cityFilter.addEventListener("change", () => {
+      activeCity = cityFilter.value;
+      filterData();
+    });
+
+    /* Legend (NO GUIDES) */
+    const legend = L.control({ position:"bottomright" });
+    legend.onAdd = function(){
+      const div = L.DomUtil.create("div", "info legend");
+      div.style.backgroundColor="white";
+      div.style.padding="10px";
+      div.style.borderRadius="5px";
+      div.style.boxShadow="0 0 10px rgba(0,0,0,0.2)";
+
+      const types = [
+        {type:"activities",label:"Activités"},
+        {type:"hotels",label:"Hébergements"},
+        {type:"restaurants",label:"Restaurants"},
+        {type:"monuments",label:"Monuments"},
+        {type:"clubs",label:"Clubs & Loisirs"},
+      ];
+
+      div.innerHTML =
+        '<h4 style="margin-bottom:8px;font-size:14px;">Légende</h4>' +
+        types.map(t => `
+          <div style="display:flex;align-items:center;margin-bottom:5px;">
+            <div style="width:20px;height:20px;border-radius:50%;background-color:${COLORS[t.type]};margin-right:8px;"></div>
+            <span style="font-size:12px;">${t.label}</span>
+          </div>`).join("");
+
+      return div;
+    };
+    legend.addTo(map);
+
+    console.log("✅ Map updated: NO GUIDES + all cities + all types");
+  </script>
+</body>
+</html>  
